@@ -1,108 +1,294 @@
 <!DOCTYPE html>
-<html lang="ca">
+<html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>És consum o no?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Llamada roomscape</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2fb344">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Llamada">
 <style>
-:root{--ink:#1b1340;--paper:#f6f4ff;--v:#5b3df5;--pink:#ff3d7f;--mint:#17a673;--sun:#ffd23f;--line:#d9d3f7}
+:root{--bg:#f2f2f5;--fg:#16161a;--card:#fff;--mut:#6b6b76;--ok:#2fb344;--no:#e5484d;--ac:#3b5bdb;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#121216;--fg:#f2f2f5;--card:#1c1c22;--mut:#9a9aa6}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:16px 18px 40px}
-.prog{display:flex;gap:5px;margin:2px 0 14px}
-.prog i{flex:1;height:8px;border-radius:8px;background:var(--line)}
-.prog i.on{background:var(--v)}.prog i.ok{background:var(--mint)}.prog i.ko{background:var(--pink)}
-.def{background:var(--sun);border-radius:14px;padding:10px 16px;font-size:15px;font-weight:600;margin-bottom:14px}
-svg{width:100%;height:auto;display:block;border-radius:18px;border:3px solid var(--ink)}
-.n{font-weight:800;color:#5d5688;margin:16px 0 2px}
-.q{font-size:clamp(21px,4.5vw,26px);font-weight:800;line-height:1.25;margin:0 0 16px}
-.ch{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.b{font:inherit;font-weight:800;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:16px;padding:14px;cursor:pointer;transition:transform .12s}
-.b:hover:not(:disabled){transform:translateY(-2px);background:var(--sun)}
-.b:disabled{cursor:default}
-.b.pick.right{background:#e0f6ec;border-color:var(--mint)}
-.b.pick.wrong{background:#ffe6ee;border-color:var(--pink)}
-.b.key{border-color:var(--mint)}
-:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
-#fb{margin-top:16px;background:#fff;border-radius:16px;border-left:8px solid var(--v);padding:14px 18px}
-#fb.right{border-color:var(--mint)}#fb.wrong{border-color:var(--pink)}
-#fb h2{margin:0 0 6px;font-size:21px}
-ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
-li{display:flex;gap:10px}
-li i{font-style:normal;font-weight:900;width:24px;height:24px;border-radius:50%;flex:none;text-align:center;line-height:24px;color:#fff}
-li i.y{background:var(--mint)}li i.x{background:var(--pink)}
-.go{margin-top:14px;font:inherit;font-weight:800;border:0;border-radius:14px;background:var(--v);color:#fff;padding:12px 24px;cursor:pointer}
-.score{font-size:64px;font-weight:900;color:var(--v);line-height:1}
-.rec{display:grid;gap:8px;margin:16px 0}
-.rec div{background:#fff;border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-size:15px}
-.tg{border-radius:999px;padding:1px 10px;font-weight:800;font-size:13px;color:#fff;flex:none}
-.tg.y{background:var(--mint)}.tg.x{background:var(--pink)}
-@media(max-width:480px){.ch{grid-template-columns:1fr}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.screen{display:none;min-height:100%;padding:24px;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.screen.on{display:flex}
+.card{background:var(--card);border-radius:20px;padding:24px;width:100%;max-width:440px;text-align:left}
+h1{font-size:1.4rem;margin:0 0 6px}
+p{color:var(--mut);margin:0 0 16px;line-height:1.45}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input[type=text],input[type=file]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--mut);background:transparent;color:var(--fg);font-size:1rem}
+button{font:inherit;border:0;border-radius:14px;padding:14px 20px;background:var(--ac);color:#fff;font-weight:600;width:100%;margin-top:14px;cursor:pointer}
+button:disabled{opacity:.4}
+button.sec{background:var(--mut)}
+.hint{font-size:.9rem}
+#status{font-weight:600;margin-top:14px;color:var(--fg)}
+#call{background:#0d0d12;color:#fff;justify-content:space-between;padding:12vh 24px 10vh}
+.avatar{width:120px;height:120px;border-radius:50%;background:#2b2b36;display:grid;place-items:center;font-size:3rem;margin:0 auto 20px}
+.name{font-size:2rem;font-weight:600}
+.sub{color:#b4b4c0;margin-top:6px}
+.btns{display:flex;gap:80px;justify-content:center}
+.rb{width:76px;height:76px;border-radius:50%;padding:0;margin:0;display:grid;place-items:center;font-size:1.8rem}
+.rb.ok{background:var(--ok);animation:pulse 1s infinite}
+.rb.no{background:var(--no)}
+@keyframes pulse{50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.rb.ok{animation:none}}
+#big{height:46vh;font-size:1.8rem;background:var(--ok);border-radius:28px}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 </head>
 <body>
-<main>
-<div class="prog" id="prog" aria-hidden="true"></div>
-<div class="def">📘 <b>Consum</b> = comprar un bé o contractar un servei entre una <b>persona consumidora</b> i un <b>professional</b>.</div>
-<div id="app"></div>
-</main>
+
+<section id="start" class="screen on">
+  <div class="card">
+    <h1>Llamada para el roomscape</h1>
+    <p>Abre esta página en los dos dispositivos y elige el papel de cada uno. Se enlazan solos con el mismo código.</p>
+    <label for="code">Código de la sala</label>
+    <input id="code" type="text" value="hellomoto2026" autocapitalize="off" autocomplete="off">
+    <button id="pickTablet">Esta es la tablet (la que suena)</button>
+    <button id="pickRemote" class="sec">Este es mi móvil (el mando)</button>
+    <p class="hint" style="margin-top:14px">Atajos: añade <b>#tablet</b> o <b>#mando</b> al final de la dirección para saltarte este paso.</p>
+  </div>
+</section>
+
+<section id="setup" class="screen">
+  <div class="card">
+    <h1>Configurar la tablet</h1>
+    <details id="cfg"><summary style="cursor:pointer;font-weight:600">Configuración (audio, tono, nombre)</summary>
+    <label for="nombre">Quién llama</label>
+    <input id="nombre" type="text" value="Dr. House" readonly>
+    <p class="hint">Todo lo que elijas aquí queda guardado en esta tablet. La próxima vez solo tienes que pulsar «Dejar lista».</p>
+    <label for="ring">Tono de llamada (opcional)</label>
+    <input id="ring" type="file" accept="audio/*">
+    <p class="hint" id="ringInfo"></p>
+    <label for="voz">Audio al contestar</label>
+    <input id="voz" type="file" accept="audio/*">
+    <p class="hint" id="vozInfo"></p>
+    </details>
+    <button id="arm" disabled>Dejar lista</button>
+    <button id="test" class="sec">Probar ahora</button>
+    <button id="clear" class="sec">Borrar lo guardado</button>
+    <button id="chrole" class="sec">Cambiar de papel</button>
+    <p id="conn" class="hint" style="margin-top:14px"></p>
+  </div>
+</section>
+
+<section id="ready" class="screen" style="background:#000">
+  <p style="color:#444">Lista. Esperando la orden del mando.<br>Plan B: toca 3 veces la esquina superior izquierda.</p>
+</section>
+
+<section id="call" class="screen">
+  <div>
+    <div class="avatar">🩺</div>
+    <div class="name" id="callName"></div>
+    <div class="sub" id="callSub">llamada entrante…</div>
+  </div>
+  <div class="btns" id="btns">
+    <button class="rb no" id="decline" aria-label="Rechazar">✕</button>
+    <button class="rb ok" id="answer" aria-label="Contestar">✆</button>
+  </div>
+</section>
+
+<section id="remote" class="screen">
+  <div class="card">
+    <h1>Mando</h1>
+    <p id="tabInfo">Buscando la tablet…</p>
+    <button id="big">Hacer sonar la tablet</button>
+    <button id="stopBtn" class="sec">Cortar llamada</button>
+    <button id="chrole2" class="sec">Cambiar de papel</button>
+    <p id="status"></p>
+  </div>
+</section>
+
 <script>
-function PP(x,f,c,s,h){return '<g transform="translate('+x+' '+f+') scale('+(s||1)+')"><circle cy="-62" r="10" fill="'+(h||'#f1c27d')+'"/><rect x="-10" y="-52" width="20" height="34" rx="9" fill="'+c+'"/><rect x="-9" y="-20" width="7" height="20" rx="3" fill="#1b1340"/><rect x="2" y="-20" width="7" height="20" rx="3" fill="#1b1340"/></g>'}
-function BG(sky,gr){return '<rect width="600" height="300" fill="'+sky+'"/><rect y="238" width="600" height="62" fill="'+gr+'"/>'}
-function T(x,y,t,sz,c){return '<text x="'+x+'" y="'+y+'" font-size="'+sz+'" font-weight="800" fill="'+(c||'#1b1340')+'" text-anchor="middle" font-family="sans-serif">'+t+'</text>'}
-var Q=[
-{t:'Compro un entrepà als alumnes de 6è de primària, que han muntat una paradeta al pati per recaptar diners per al viatge de final de curs.',c:0,k:[1,1,0],lbl:'Entrepà a la paradeta de 6è',
- w:'Jo sóc una persona consumidora i compro un bé (l’entrepà), però els alumnes no són professionals: no tenen llicència per vendre. Sense professional no hi ha consum. La compra és legítima i solidària, però no és una relació de consum.',
- img:function(){return BG('#cfe9ff','#ddd8f0')+PP(370,235,'#17a673',.85)+PP(440,235,'#ff9a3d',.85,'#8d5524')+'<rect x="300" y="170" width="200" height="14" fill="#a9743f"/><rect x="310" y="184" width="6" height="54" fill="#a9743f"/><rect x="484" y="184" width="6" height="54" fill="#a9743f"/><rect x="290" y="104" width="220" height="48" rx="6" fill="#ffd23f"/>'+T(400,126,'Paradeta de 6è',17)+T(400,144,'Viatge de fi de curs',13)+'<text x="340" y="168" font-size="26">🥪</text><text x="400" y="168" font-size="26">🥪</text><circle cx="460" cy="164" r="6" fill="#d4a017"/><circle cx="472" cy="164" r="6" fill="#d4a017"/>'+PP(160,250,'#5b3df5')+'<rect x="195" y="52" width="130" height="34" rx="12" fill="#fff" stroke="#1b1340" stroke-width="2"/>'+T(260,74,'Un entrepà, si us plau',12)}},
-{t:'Faig servir Instagram, TikTok o altres xarxes socials.',c:1,k:[1,1,1],lbl:'Xarxes socials',
- w:'Encara que no pagui amb diners, pago amb les meves dades personals i veient anuncis. Accepto unes condicions d’ús amb una empresa professional: és un servei digital. Per tant, sí que és consum.',
- img:function(){return BG('#e4dcff','#cfc6f2')+PP(130,250,'#ff3d7f',1.1,'#c68642')+'<rect x="260" y="30" width="120" height="230" rx="20" fill="#1b1340"/><rect x="270" y="46" width="100" height="198" rx="8" fill="#fff"/><text x="290" y="85" font-size="26" fill="#ff3d7f">♥</text><text x="330" y="125" font-size="20" fill="#5b3df5">♥</text><rect x="280" y="140" width="80" height="10" rx="5" fill="#d9d3f7"/><rect x="280" y="160" width="60" height="10" rx="5" fill="#d9d3f7"/><rect x="280" y="190" width="80" height="40" rx="8" fill="#ffd23f"/>'+T(320,215,'Anunci',14)+'<path d="M385 120 Q440 90 490 80" stroke="#1b1340" stroke-width="3" stroke-dasharray="6 5" fill="none"/><text x="470" y="75" font-size="52">☁️</text>'+T(505,125,'les teves dades',14)}},
-{t:'Pago una subscripció mensual de Netflix.',c:1,k:[1,1,1],lbl:'Subscripció de Netflix',
- w:'Contracto un servei (accés a pel·lícules i sèries) amb una empresa professional i el pago periòdicament. Sí que és consum.',
- img:function(){return BG('#2a2158','#3b2f78')+'<rect x="170" y="40" width="260" height="150" rx="10" fill="#1b1340" stroke="#fff" stroke-width="3"/><rect x="182" y="52" width="236" height="126" fill="#5b3df5"/><polygon points="280,80 280,150 340,115" fill="#fff"/><rect x="270" y="190" width="60" height="12" fill="#8a8aa0"/><rect x="110" y="232" width="380" height="50" rx="16" fill="#ff3d7f"/>'+PP(300,262,'#ffd23f')+'<rect x="440" y="40" width="140" height="44" rx="10" fill="#ffd23f"/>'+T(510,60,'Subscripció',14)+T(510,77,'mensual',14)}},
-{t:'Jugo a pilota amb els meus amics al parc.',c:0,k:[0,0,0],lbl:'Jugar a pilota al parc',
- w:'Jugar a l’espai públic no és consum: no pago cap servei ni compro cap bé, i no hi ha cap professional implicat.',
- img:function(){return BG('#bfe3ff','#8fd16f')+'<circle cx="520" cy="55" r="30" fill="#ffd23f"/><rect x="72" y="120" width="18" height="118" fill="#7a4a2a"/><circle cx="81" cy="100" r="52" fill="#3f9b4e"/>'+PP(260,255,'#ff3d7f')+PP(400,255,'#5b3df5',1,'#8d5524')+'<circle cx="330" cy="205" r="14" fill="#fff" stroke="#1b1340" stroke-width="2"/><path d="M318 200 L342 210 M330 191 L330 219" stroke="#1b1340" stroke-width="2"/>'}},
-{t:'Camino per la muntanya.',c:0,k:[0,0,0],lbl:'Caminar per la muntanya',
- w:'No és consum: no compro cap bé ni contracto cap servei. Si pagués un guia o dormís en un refugi, aquesta part sí que seria consum.',
- img:function(){return BG('#bfe3ff','#6fae5a')+'<circle cx="500" cy="50" r="28" fill="#ffd23f"/><polygon points="0,238 150,90 280,238" fill="#8d9be0"/><polygon points="180,238 350,60 520,238" fill="#6c7fcf"/><polygon points="350,60 322,100 350,92 378,102" fill="#fff"/><polygon points="420,238 520,130 600,238" fill="#8d9be0"/><path d="M280 300 Q330 255 300 238 Q280 225 330 205" stroke="#c9a46a" stroke-width="12" fill="none"/>'+PP(330,222,'#17a673',.9)+'<rect x="338" y="152" width="14" height="24" rx="4" fill="#ff9a3d"/>'}},
-{t:'Bec aigua de l’aixeta de casa.',c:1,k:[1,1,1],lbl:'Aigua de l’aixeta',
- w:'L’aigua arriba a casa per un servei de subministrament que pago a una empresa professional a través de les factures. Sí que és consum.',
- img:function(){return '<rect width="600" height="300" fill="#fff7d6"/><rect y="238" width="600" height="62" fill="#e6d9b0"/><rect x="190" y="190" width="220" height="46" rx="8" fill="#dfe6ee" stroke="#1b1340" stroke-width="3"/><rect x="290" y="110" width="18" height="60" fill="#8a8aa0"/><path d="M299 112 H350 V140" stroke="#8a8aa0" stroke-width="14" fill="none"/><circle cx="350" cy="152" r="5" fill="#3b8bff"/><circle cx="350" cy="168" r="5" fill="#3b8bff"/><rect x="330" y="176" width="40" height="14" fill="#bfe9ff"/><rect x="450" y="40" width="110" height="140" rx="6" fill="#fff" stroke="#1b1340" stroke-width="3"/>'+T(505,68,'FACTURA',14)+'<rect x="465" y="84" width="80" height="8" fill="#d9d3f7"/><rect x="465" y="102" width="80" height="8" fill="#d9d3f7"/><rect x="465" y="120" width="50" height="8" fill="#d9d3f7"/>'+T(505,160,'€',26,'#17a673')+PP(130,250,'#5b3df5')}},
-{t:'Prenc el sol a la platja.',c:0,k:[0,0,0],lbl:'Prendre el sol',
- w:'No és consum: no pago ni contracto res. Si lloguessis una hamaca o un para-sol a un negoci, aquesta part sí que seria consum.',
- img:function(){return '<rect width="600" height="300" fill="#bfe3ff"/><rect y="170" width="600" height="40" fill="#6ec1d8"/><rect y="210" width="600" height="90" fill="#f2dca0"/><circle cx="500" cy="70" r="40" fill="#ffd23f"/><g stroke="#ffd23f" stroke-width="5"><path d="M500 10v-12M500 130v12M440 70h-14M560 70h14M458 28l-8-8M542 28l8-8M458 112l-8 8M542 112l8 8"/></g><rect x="120" y="244" width="270" height="26" rx="6" fill="#ff3d7f"/><circle cx="150" cy="238" r="11" fill="#f1c27d"/><rect x="164" y="230" width="110" height="18" rx="9" fill="#17a673"/><rect x="274" y="232" width="60" height="14" rx="7" fill="#1b1340"/><circle cx="175" cy="232" r="14" fill="none" stroke="#1b1340" stroke-width="3"/>'}},
-{t:'Compro una jaqueta de segona mà a un particular a través d’una aplicació.',c:0,k:[1,1,0],lbl:'Compra de segona mà entre particulars',
- w:'Compro un bé, però qui ven és un particular, no un professional. Sense professional no és consum, i per això tinc menys garanties. Si qui ven fos una botiga o un venedor professional, sí que ho seria.',
- img:function(){return BG('#cfe9ff','#ddd8f0')+PP(160,250,'#5b3df5')+PP(440,250,'#17a673',1,'#8d5524')+'<text x="280" y="215" font-size="62">🧥</text><rect x="210" y="26" width="180" height="42" rx="14" fill="#fff" stroke="#1b1340" stroke-width="2"/>'+T(300,52,'Encara la tens?',14)+'<path d="M200 140 H400" stroke="#1b1340" stroke-width="3" stroke-dasharray="6 5"/>'+T(300,120,'particular ↔ particular',14,'#5d5688')}},
-{t:'Em tallo els cabells a la perruqueria.',c:1,k:[1,1,1],lbl:'Perruqueria',
- w:'Contracto un servei (el tall de cabell) amb un professional i el pago. Sí que és consum.',
- img:function(){return '<rect width="600" height="300" fill="#ffe6ee"/><rect y="238" width="600" height="62" fill="#e8c9d3"/><rect x="380" y="30" width="130" height="170" rx="65" fill="#dff1ff" stroke="#1b1340" stroke-width="4"/><rect x="190" y="14" width="150" height="34" rx="8" fill="#1b1340"/>'+T(265,38,'Perruqueria',17,'#fff')+'<rect x="150" y="190" width="90" height="48" rx="10" fill="#ff3d7f"/><rect x="155" y="150" width="14" height="50" fill="#ff3d7f"/>'+PP(200,215,'#5b3df5')+PP(290,250,'#1b1340',1,'#a0522d')+'<text x="318" y="190" font-size="30">✂️</text>'}}
-],N=Q.length,i=0,res=[],app=document.getElementById('app'),prog=document.getElementById('prog');
-function pg(){prog.innerHTML='';for(var k=0;k<N;k++){var e=document.createElement('i');e.className=k<res.length?(res[k]?'ok':'ko'):(k==i?'on':'');prog.appendChild(e)}}
-function li(o,t){return '<li><i class="'+(o?'y':'x')+'">'+(o?'✓':'✕')+'</i><span>'+t+'</span></li>'}
-function draw(){
- pg();
- if(i>=N)return end();
- var q=Q[i];
- app.innerHTML='<svg viewBox="0 0 600 300" role="img" aria-label="'+q.lbl+'">'+q.img()+'</svg><div class="n">Situació '+(i+1)+' de '+N+'</div><p class="q">'+q.t+'</p><div class="ch"><button class="b" data-a="1">✅ És consum</button><button class="b" data-a="0">🚫 No és consum</button></div><div id="fb" hidden></div>';
- [].forEach.call(app.querySelectorAll('.b'),function(b){b.onclick=function(){ans(+b.dataset.a,b)}});
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on')}
+const safe=async f=>{try{return await f()}catch(e){return null}};
+const PID=()=>'hmoto-'+($('code').value||'sala').toLowerCase().replace(/[^a-z0-9]/g,'');
+
+let ringURL=null,vozURL=null,ac=null,ringTimer=null,ringAudio=null,vozAudio=null,testing=false,armed=false,inCall=false,wake=null;
+
+/* ---------- conexión por servidor (funciona con datos móviles) ---------- */
+let mq=null, brokerIdx=0;
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
+const BASE=()=>'hmoto/'+($('code').value||'sala').toLowerCase().replace(/[^a-z0-9]/g,'');
+
+function connectMQ(onReady,onMsg,will,setInfo){
+  if(typeof mqtt==='undefined'){setInfo('No se pudo cargar la conexión. Revisa internet y recarga.');return}
+  const url=BROKERS[brokerIdx%BROKERS.length];
+  const opts={clientId:'hm_'+Math.random().toString(16).slice(2),clean:true,reconnectPeriod:3000,connectTimeout:8000,keepalive:20};
+  if(will)opts.will=will;
+  setInfo('Conectando con el servidor…');
+  const c=mqtt.connect(url,opts);
+  mq=c;
+  let ok=false;
+  const guard=setTimeout(()=>{if(!ok){c.end(true);brokerIdx++;connectMQ(onReady,onMsg,will,setInfo)}},9000);
+  c.on('connect',()=>{ok=true;clearTimeout(guard);onReady(c)});
+  c.on('message',(t,p)=>{let d=null;try{d=JSON.parse(p.toString())}catch(e){}onMsg(t,d)});
+  c.on('offline',()=>{if(ok)setInfo('Sin conexión con el servidor. Reintentando…')});
 }
-function ans(a,b){
- var q=Q[i],ok=a==q.c;res.push(ok);pg();
- [].forEach.call(app.querySelectorAll('.b'),function(x){x.disabled=true;if(+x.dataset.a==q.c)x.classList.add('key')});
- b.classList.add('pick',ok?'right':'wrong');
- var f=document.getElementById('fb');f.hidden=false;f.className=ok?'right':'wrong';
- f.innerHTML='<h2>'+(ok?'Correcte! ':'No exactament. ')+(q.c?'Sí que és consum.':'No és consum.')+'</h2><p style="margin:0">'+q.w+'</p><ul>'+li(q.k[0],'Hi ha una persona consumidora')+li(q.k[1],'Es compra un bé o es contracta un servei')+li(q.k[2],q.k[2]?'L’altra part és un professional':'L’altra part <b>no</b> és un professional')+'</ul><button class="go" id="nx">'+(i<N-1?'Següent situació':'Veure el resultat')+'</button>';
- document.getElementById('nx').onclick=function(){i++;draw();window.scrollTo(0,0)};
- document.getElementById('nx').focus();
+
+/* TABLET: recibe órdenes */
+function tell(s){
+  if(!mq||!mq.connected)return;
+  const keep=(s==='ready'||s==='notready');
+  mq.publish(BASE()+'/state',JSON.stringify({state:s,t:Date.now()}),{qos:1,retain:keep});
+  if(s==='ended')setTimeout(()=>tell(armed?'ready':'notready'),1000);
 }
-function end(){
- var s=res.filter(Boolean).length,m=s==N?'Perfecte! Tens clara la definició de consum.':s>=N*.7?'Molt bé! Repassa les situacions que has fallat.':'Torna a mirar la imatge de la ciutat i repeteix el test.';
- app.innerHTML='<h2 style="font-size:26px;margin:0 0 6px">El teu resultat</h2><div class="score">'+s+'/'+N+'</div><p>'+m+'</p><div class="rec">'+Q.map(function(q,k){return '<div><span class="tg '+(q.c?'y':'x')+'">'+(q.c?'Consum':'No consum')+'</span><span>'+q.lbl+'</span><span style="margin-left:auto">'+(res[k]?'✅':'❌')+'</span></div>'}).join('')+'</div><button class="go" id="rt">Torna-ho a provar</button>';
- document.getElementById('rt').onclick=function(){i=0;res=[];draw()};
+function startTablet(){
+  const B=BASE();
+  connectMQ(c=>{
+    c.subscribe(B+'/cmd',{qos:1});
+    $('conn').textContent='Conectada al servidor. Esperando al mando…';
+    tell(armed?'ready':'notready');
+  },(t,d)=>{
+    if(!d)return;
+    if(d.cmd==='ring'){if(!armed){tell('notready');return} if(!inCall)startCall()}
+    if(d.cmd==='stop'&&inCall)endCall('llamada finalizada');
+  },{topic:B+'/state',payload:JSON.stringify({state:'offline'}),qos:1,retain:true},m=>{$('conn').textContent=m});
 }
-draw();
+
+/* MANDO: envía órdenes */
+function startRemote(){
+  const B=BASE();
+  connectMQ(c=>{
+    c.subscribe(B+'/state',{qos:1});
+    $('tabInfo').textContent='Conectado al servidor. Buscando la tablet…';
+  },(t,d)=>{
+    const s=d&&d.state;
+    if(s==='ready')$('tabInfo').textContent='Tablet lista.';
+    if(s==='notready'){$('tabInfo').textContent='Tablet conectada, pero falta pulsar «Dejar lista».';$('status').textContent='La tablet no está lista.'}
+    if(s==='offline')$('tabInfo').textContent='Buscando la tablet…';
+    if(s==='ringing')$('status').textContent='Sonando…';
+    if(s==='answered')$('status').textContent='Han contestado. Reproduciendo audio.';
+    if(s==='declined')$('status').textContent='Han rechazado. Volverá a sonar.';
+    if(s==='ended')$('status').textContent='Llamada terminada.';
+  },null,m=>{$('tabInfo').textContent=m});
+}
+function cmd(c){
+  if(mq&&mq.connected){mq.publish(BASE()+'/cmd',JSON.stringify({cmd:c,t:Date.now()}),{qos:1});return true}
+  $('status').textContent='Sin conexión con el servidor.';return false;
+}
+$('big').onclick=()=>{if(cmd('ring'))$('status').textContent='Orden enviada…'};
+$('stopBtn').onclick=()=>{cmd('stop')};
+
+/* ---------- configuración guardada ---------- */
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const LSset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('hmoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbPut=async(k,v)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
+const idbGet=async k=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+const idbDel=async k=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
+async function exists(u){try{const r=await fetch(u,{method:'HEAD',cache:'no-store'});return r.ok&&!/text\/html/.test(r.headers.get('content-type')||'')}catch(e){return false}}
+
+$('code').value=LS('code')||'hellomoto2026';
+$('code').oninput=()=>LSset('code',$('code').value);
+$('nombre').value='Dr. House';
+
+async function loadConfig(){
+  const sv=await safe(()=>idbGet('voz')), sr=await safe(()=>idbGet('ring'));
+  if(sv){vozURL=URL.createObjectURL(sv);$('vozInfo').textContent='Guardado: '+(sv.name||'audio')}
+  else if(await exists('audio.mp3')){vozURL='audio.mp3';$('vozInfo').textContent='Usando audio.mp3 del repositorio'}
+  else{vozURL=null;$('vozInfo').textContent='Todavía no hay audio. Elige uno.'}
+  if(sr){ringURL=URL.createObjectURL(sr);$('ringInfo').textContent='Guardado: '+(sr.name||'tono')}
+  else if(await exists('tono.mp3')){ringURL='tono.mp3';$('ringInfo').textContent='Usando tono.mp3 del repositorio'}
+  else{ringURL=null;$('ringInfo').textContent='Sin tono propio: suena un tono de teléfono normal.'}
+  $('arm').disabled=!vozURL;
+  $('cfg').open=!vozURL;
+}
+$('voz').onchange=async e=>{const f=e.target.files[0];if(f){await safe(()=>idbPut('voz',f));await loadConfig()}};
+$('ring').onchange=async e=>{const f=e.target.files[0];if(f){await safe(()=>idbPut('ring',f));await loadConfig()}};
+$('clear').onclick=async()=>{
+  if(!confirm('¿Borrar el audio y el tono guardados en esta tablet?'))return;
+  await safe(()=>idbDel('voz'));await safe(()=>idbDel('ring'));
+  $('voz').value='';$('ring').value='';await loadConfig();
+};
+const resetRole=()=>{LSset('rol','');location.href=location.pathname};
+$('chrole').onclick=resetRole;$('chrole2').onclick=resetRole;
+
+/* ---------- selección de papel ---------- */
+function pickTablet(){LSset('rol','tablet');show('setup');loadConfig();startTablet()}
+function pickRemote(){LSset('rol','mando');show('remote');startRemote()}
+$('pickTablet').onclick=pickTablet;
+$('pickRemote').onclick=pickRemote;
+const startRole=location.hash==='#tablet'?'tablet':location.hash==='#mando'?'mando':LS('rol');
+if(startRole==='tablet')pickTablet();
+else if(startRole==='mando')pickRemote();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- llamada ---------- */
+
+function startBeeps(){
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const burst=()=>{[0,0.35].forEach(d=>{
+    const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;
+    o.frequency.value=440;o2.frequency.value=480;o.connect(g);o2.connect(g);g.connect(ac.destination);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.setValueAtTime(.5,t+.28);g.gain.linearRampToValueAtTime(0,t+.3);
+    o.start(t);o2.start(t);o.stop(t+.32);o2.stop(t+.32);});};
+  burst();ringTimer=setInterval(burst,2200);
+}
+function stopRing(){
+  clearInterval(ringTimer);ringTimer=null;
+  if(ringAudio){ringAudio.pause();ringAudio=null}
+  if(navigator.vibrate)navigator.vibrate(0);
+}
+function startCall(){
+  inCall=true;
+  $('callName').textContent='Dr. House';
+  $('callSub').textContent='llamada entrante…';
+  $('btns').style.display='flex';
+  show('call');
+  if(ringURL){ringAudio=new Audio(ringURL);ringAudio.loop=true;ringAudio.play().catch(()=>{})}
+  else startBeeps();
+  if(navigator.vibrate)navigator.vibrate([800,600,800,600,800,600,800]);
+  tell('ringing');
+}
+function endCall(msg){
+  stopRing();
+  if(vozAudio)vozAudio.pause();
+  $('btns').style.display='none';$('callSub').textContent=msg;
+  tell('ended');
+  setTimeout(()=>{inCall=false;testing?show('setup'):show('ready')},2000);
+}
+$('arm').onclick=async()=>{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  vozAudio=new Audio(vozURL);vozAudio.load();
+  testing=false;armed=true;show('ready');
+  tell('ready');
+  if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+  if(navigator.wakeLock)wake=await safe(()=>navigator.wakeLock.request('screen'));
+};
+document.addEventListener('visibilitychange',async()=>{if(armed&&document.visibilityState==='visible'&&navigator.wakeLock)wake=await safe(()=>navigator.wakeLock.request('screen'))});
+$('test').onclick=()=>{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  if(vozURL)vozAudio=new Audio(vozURL);
+  testing=true;startCall();
+};
+let taps=[];
+$('ready').addEventListener('pointerdown',e=>{
+  if(e.clientX>120||e.clientY>120){taps=[];return}
+  const n=Date.now();taps=taps.filter(t=>n-t<1500);taps.push(n);
+  if(taps.length>=3){taps=[];if(!inCall)startCall()}
+});
+$('answer').onclick=()=>{
+  stopRing();
+  $('btns').style.display='none';
+  $('callSub').textContent='en llamada…';
+  tell('answered');
+  if(vozAudio){vozAudio.currentTime=0;vozAudio.play().catch(()=>{});vozAudio.onended=()=>endCall('llamada finalizada')}
+};
+$('decline').onclick=()=>{
+  stopRing();
+  $('callSub').textContent='llamada rechazada';$('btns').style.display='none';
+  tell('declined');
+  setTimeout(()=>{if(testing){inCall=false;show('setup')}else startCall()},5000);
+};
 </script>
 </body>
 </html>
